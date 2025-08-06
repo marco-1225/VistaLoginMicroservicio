@@ -12,7 +12,20 @@ import AutorView from './Components/AutorView';
 import Login from './Components/LoginView';
 import Recuperar from './Components/RecuperarView';
 import Registrar from './Components/RegistrarView';
+import CambiarContrasena from './Components/CambiarContrasena';
 import './App.css';
+
+// FontAwesome Icons
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBook,
+  faBookOpen,
+  faUserGraduate,
+  faKey,
+  faRightFromBracket
+} from '@fortawesome/free-solid-svg-icons';
+
+import useInactividad from './useInactividad'; // ✅ nuevo import
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -24,6 +37,9 @@ function App() {
     }
   }, []);
 
+  // ✅ Aplicar cierre por inactividad sólo si está autenticado
+  useInactividad(() => setIsAuthenticated(false), 60000); // 1 minuto
+
   return (
     <Router>
       {!isAuthenticated ? (
@@ -34,43 +50,49 @@ function App() {
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       ) : (
-        <div className="layout">
-          <aside className="sidebar">
-            <h2 className="logo">📖 Biblioteca</h2>
-            <nav className="nav-links">
-              <NavLink
-                to="/libros"
-                className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
-              >
-                📚 Libros
+        <>
+          <nav className="navbar">
+            <div className="navbar-logo">
+              <FontAwesomeIcon icon={faBookOpen} />
+              <span>Biblioteca</span>
+            </div>
+            <div className="navbar-links">
+              <NavLink to="/libros" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+                <FontAwesomeIcon icon={faBook} />
+                <span>Libros</span>
               </NavLink>
-              <NavLink
-                to="/autores"
-                className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}
-              >
-                👨‍🏫 Autores
+              <NavLink to="/autores" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+                <FontAwesomeIcon icon={faUserGraduate} />
+                <span>Autores</span>
+              </NavLink>
+              <NavLink to="/cambiar-contrasena" className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
+                <FontAwesomeIcon icon={faKey} />
+                <span>Cambiar contraseña</span>
               </NavLink>
               <button
+                className="logout-button"
                 onClick={() => {
                   localStorage.removeItem('usuario');
+                  localStorage.removeItem('token');
                   setIsAuthenticated(false);
                 }}
-                style={{ marginTop: 20, padding: 8, width: '90%', cursor: 'pointer' }}
               >
-                Cerrar sesión
+                <FontAwesomeIcon icon={faRightFromBracket} />
+                <span>Cerrar sesión</span>
               </button>
-            </nav>
-          </aside>
+            </div>
+          </nav>
 
           <main className="main-content">
             <Routes>
               <Route path="/" element={<Navigate to="/libros" />} />
               <Route path="/libros" element={<LibrosView />} />
               <Route path="/autores" element={<AutorView />} />
+              <Route path="/cambiar-contrasena" element={<CambiarContrasena />} />
               <Route path="*" element={<Navigate to="/libros" />} />
             </Routes>
           </main>
-        </div>
+        </>
       )}
     </Router>
   );

@@ -1,10 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import axios from 'axios';
 import { validarLibro } from '../validaciones';
 import '../Libros.css';
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE = 'https://microserviciolibro.somee.com/api/LibroMaterial';
+const API_BASE = 'https://apilibros.somee.com/api/LibroMaterial';
 
 const App = () => {
   const [libros, setLibros] = useState([]);
@@ -23,7 +23,6 @@ const App = () => {
 
   const navigate = useNavigate();
 
-  // Función para obtener el token desde localStorage
   const getTokenConfig = () => {
     const token = localStorage.getItem('token');
     return {
@@ -33,30 +32,34 @@ const App = () => {
     };
   };
 
-const manejarError = useCallback((error) => {
-  if (error.response?.status === 401) {
-    alert('Sesión expirada. Por favor inicia sesión de nuevo.');
-    localStorage.removeItem('token');
-    navigate('/login');
-  } else {
-    console.error(error);
-    setMensaje({ texto: 'Error en la operación. Intente nuevamente.', tipo: 'error' });
-  }
-}, [navigate]);
+  const manejarError = useCallback((error) => {
+    if (error.response?.status === 401) {
+      alert('Sesión expirada. Por favor inicia sesión de nuevo.');
+      localStorage.removeItem('token');
+      navigate('/login');
+    } else {
+      console.error(error);
+      setMensaje({ texto: 'Error en la operación. Intente nuevamente.', tipo: 'error' });
+    }
+  }, [navigate]);
 
-const fetchLibros = useCallback(async () => {
-  setCargando(true);
-  try {
-    const response = await axios.get(API_BASE, getTokenConfig());
-    setLibros(response.data);
-    setMensaje({ texto: '', tipo: '' });
-  } catch (error) {
-    manejarError(error);
-  } finally {
-    setCargando(false);
-  }
-}, [manejarError]);
+  const fetchLibros = useCallback(async () => {
+    setCargando(true);
+    try {
+      const response = await axios.get(API_BASE, getTokenConfig());
+      setLibros(response.data);
+      setMensaje({ texto: '', tipo: '' });
+    } catch (error) {
+      manejarError(error);
+    } finally {
+      setCargando(false);
+    }
+  }, [manejarError]);
 
+  // ✅ useEffect dentro del componente
+  useEffect(() => {
+    fetchLibros();
+  }, [fetchLibros]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -160,12 +163,6 @@ const fetchLibros = useCallback(async () => {
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <div className="header-content">
-          <h1>Sistema de Gestión Bibliográfica</h1>
-          <p className="app-description">Administre su catálogo de libros de manera eficiente</p>
-        </div>
-      </header>
 
       <main className="app-main">
         {mensaje.texto && (
@@ -248,7 +245,9 @@ const fetchLibros = useCallback(async () => {
                     className="btn btn-primary btn-block"
                     disabled={cargando}
                   >
-                    {cargando ? (modoEdicion ? 'Actualizando...' : 'Guardando...') : (modoEdicion ? 'Actualizar Libro' : 'Guardar Libro')}
+                    {cargando
+                      ? (modoEdicion ? 'Actualizando...' : 'Guardando...')
+                      : (modoEdicion ? 'Actualizar Libro' : 'Guardar Libro')}
                   </button>
                 </form>
               </div>
@@ -358,11 +357,6 @@ const fetchLibros = useCallback(async () => {
           </section>
         </div>
       </main>
-
-      <footer className="app-footer">
-        <p>Sistema de Gestión Bibliográfica &copy; {new Date().getFullYear()}</p>
-        <p className="version">Versión 1.0.0</p>
-      </footer>
     </div>
   );
 };

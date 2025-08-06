@@ -2,24 +2,26 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import '../RecuperarView.css';
-import { validarNombre, validarRespuesta } from './Validaciones/RecuperarValidaciones.js';
+import CambiarContrasena from './CambiarContrasena';
+import { validarNombre, validarRespuesta } from './Validaciones/RecuperarValidaciones';
 
 function Recuperar({ onLogin }) {
   const [nombre, setNombre] = useState('');
   const [pregunta, setPregunta] = useState('');
   const [respuesta, setRespuesta] = useState('');
   const [mostrarPregunta, setMostrarPregunta] = useState(false);
+  const [mostrarCambioContrasena, setMostrarCambioContrasena] = useState(false);
+  const [contrasenaActual, setContrasenaActual] = useState('');
   const navigate = useNavigate();
 
   const buscarPregunta = async () => {
-    // Validar nombre antes de buscar pregunta
     const errorNombre = validarNombre(nombre);
     if (errorNombre) {
       alert(errorNombre);
       return;
     }
     try {
-      const res = await axios.post('https://microservicio-mongo-atlas.onrender.com/api/recuperar-pregunta', {
+      const res = await axios.post('https://microserviciologinmongoatlas.onrender.com/api/recuperar-pregunta', {
         Nombre: nombre,
       });
       setPregunta(res.data.pregunta);
@@ -30,14 +32,13 @@ function Recuperar({ onLogin }) {
   };
 
   const validarRespuestaFunc = async () => {
-    // Validar respuesta antes de enviar
     const errorRespuesta = validarRespuesta(respuesta, mostrarPregunta);
     if (errorRespuesta) {
       alert(errorRespuesta);
       return;
     }
     try {
-      const res = await axios.post('https://microservicio-mongo-atlas.onrender.com/api/recuperar-respuesta', {
+      const res = await axios.post('https://microserviciologinmongoatlas.onrender.com/api/recuperar-respuesta', {
         Nombre: nombre,
         respuesta: respuesta,
       });
@@ -50,12 +51,30 @@ function Recuperar({ onLogin }) {
       }
 
       localStorage.setItem('usuario', JSON.stringify(res.data.usuario));
+      localStorage.setItem('token', res.data.token || ''); // si lo tienes
+      setContrasenaActual(res.data.usuario.contraseña);
       onLogin(true);
-      navigate('/');
+
+      // Mostrar formulario de cambio de contraseña
+      setMostrarCambioContrasena(true);
     } catch (err) {
       alert('Respuesta incorrecta');
     }
   };
+
+  const handleCambioExitoso = () => {
+    alert('Contraseña cambiada con éxito.');
+    navigate('/');
+  };
+
+  if (mostrarCambioContrasena) {
+    return (
+      <CambiarContrasena
+        contrasenaActual={contrasenaActual}
+        onExito={handleCambioExitoso}
+      />
+    );
+  }
 
   return (
     <div className="recuperar-container">

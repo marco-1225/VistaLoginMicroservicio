@@ -3,7 +3,7 @@ import axios from 'axios';
 import '../Autor.css';
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE = 'https://microserviciodeautores.somee.com/api/Autor';
+const API_BASE = 'https://apiautores.somee.com/api/Autor';
 
 const AutorView = () => {
   const [autores, setAutores] = useState([]);
@@ -18,7 +18,6 @@ const AutorView = () => {
 
   const navigate = useNavigate();
 
-  // Función para obtener token y armar config headers
   const getTokenConfig = () => {
     const token = localStorage.getItem('token');
     return {
@@ -28,7 +27,6 @@ const AutorView = () => {
     };
   };
 
-  // Memoizamos manejarError para usarlo en useCallback y evitar warnings
   const manejarError = useCallback((error) => {
     if (error.response?.status === 401) {
       alert('Sesión expirada. Por favor inicia sesión de nuevo.');
@@ -40,7 +38,6 @@ const AutorView = () => {
     }
   }, [navigate]);
 
-  // Memoizamos obtenerAutores con dependencia manejarError
   const obtenerAutores = useCallback(async () => {
     setCargando(true);
     try {
@@ -61,7 +58,13 @@ const AutorView = () => {
   const crearAutor = async () => {
     setCargando(true);
     try {
-      await axios.post(API_BASE, form, getTokenConfig());
+      const nuevoAutor = {
+        nombre: form.nombre.trim(),
+        apellido: form.apellido.trim(),
+        fechaNacimiento: new Date(form.fechaNacimiento).toISOString() // asegura formato correcto
+      };
+
+      await axios.post(API_BASE, nuevoAutor, getTokenConfig());
       setMensaje({ texto: 'Autor creado correctamente', tipo: 'exito' });
       setForm({ nombre: '', apellido: '', fechaNacimiento: '' });
       setMostrarFormulario(false);
@@ -84,11 +87,11 @@ const AutorView = () => {
       setAutorBuscado(res.data);
       setMensaje({ texto: '', tipo: '' });
     } catch (error) {
-      if (error.response?.status === 401) {
-        manejarError(error);
-      } else {
+      if (error.response?.status === 404) {
         setAutorBuscado(null);
         setMensaje({ texto: 'Autor no encontrado', tipo: 'error' });
+      } else {
+        manejarError(error);
       }
     } finally {
       setCargando(false);
@@ -119,13 +122,6 @@ const AutorView = () => {
 
   return (
     <div className="app-container">
-      <header className="app-header">
-        <div className="header-content">
-          <h1>Gestión de Autores</h1>
-          <p className="app-description">Administre los autores registrados en el sistema</p>
-        </div>
-      </header>
-
       <main className="app-main">
         {mensaje.texto && <div className={`app-mensaje ${mensaje.tipo}`}>{mensaje.texto}</div>}
 
@@ -265,10 +261,6 @@ const AutorView = () => {
           </section>
         </div>
       </main>
-
-      <footer className="app-footer">
-        <p>Gestión de Autores &copy; {new Date().getFullYear()}</p>
-      </footer>
     </div>
   );
 };

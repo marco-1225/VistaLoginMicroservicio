@@ -24,7 +24,7 @@ function Registrar({ onLogin }) {
     setLoading(true);
 
     try {
-      const res = await axios.post('https://microservicio-mongo-atlas.onrender.com/api/registrar', {
+      const res = await axios.post('https://microserviciologinmongoatlas.onrender.com/api/registrar', {
         Nombre: nombre,
         Contraseña: contraseña,
         Pregunta: pregunta,
@@ -34,15 +34,19 @@ function Registrar({ onLogin }) {
       if (res.status === 201 || res.status === 200) {
         alert(res.data.message);
 
+        // ✅ Guardar usuario y token correctamente
         localStorage.setItem('usuario', JSON.stringify(res.data.usuario));
+        localStorage.setItem('token', res.data.token);
         onLogin(true);
 
+        // Limpiar campos
         setNombre('');
         setContraseña('');
         setPregunta('');
         setRespuesta('');
         setMostrarContraseña(false);
 
+        // Redirigir
         navigate('/');
       } else {
         alert('Error inesperado al registrar');
